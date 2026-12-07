@@ -2,6 +2,12 @@
   "name": "dassai-bluegang",
   "main": "src/worker.js",
   "compatibility_date": "2025-09-01",
+  "routes": [
+    {
+      "pattern": "yydassai.f5.si",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

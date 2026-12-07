@@ -1,5 +1,5 @@
-// 獺祭 DASSAI | Blue Gang — Discordサーバー参加者だけに公開するためのゲート
-// 流れ: 未ログイン→ログイン画面(OGPつき) → Discord OAuth2 → サーバー参加(+任意でロール)確認 → 署名付きCookie → 本体を配信
+// 獺祭 DASSAI | Blue Gang — Discordログインなしで公開するWorker
+// サイト閲覧と共有ログの追加にDiscordサーバー参加やロールは不要。
 const enc = new TextEncoder();
 const SESSION = 'dassai_session';
 const STATE = 'dassai_oauth_state';
@@ -210,19 +210,16 @@ async function discordGuildMembers(url, env) {
 async function crewLogApi(request, url, env, access, userId) {
   const path = url.pathname;
   const canDelete = access === 'boss' || access === 'underboss';
+  const editorToken = request.headers.get('X-Log-Editor') || '';
+  const publicEditorId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(editorToken)
+    ? `public:${editorToken.toLowerCase()}`
+    : '';
+  const actorId = access === 'public' ? publicEditorId : userId;
   const sameOrigin = request.headers.get('Origin') === url.origin;
   const method = request.method;
   try {
     if (path === '/api/members' && method === 'GET') {
-      if (!['gang', 'boss', 'underboss'].includes(access)) return jsonResponse({ error: 'Forbidden' }, 403);
-      if (!env.DISCORD_BOT_TOKEN) return jsonResponse({ error: 'discord_bot_not_configured' }, 503);
-      try {
-        const members = await discordGuildMembers(url, env);
-        return jsonResponse(members, 200, { 'Cache-Control': 'private, max-age=15' });
-      } catch (error) {
-        console.error('Discord member list error', error);
-        return jsonResponse({ error: 'discord_member_fetch_failed' }, 502);
-      }
+      return jsonResponse([], 200, { 'Cache-Control': 'no-store' });
     }
     if (!env.CREW_LOG_DB) return jsonResponse({ error: 'Database unavailable' }, 503);
     if (path === '/api/records' && method === 'GET') {
@@ -232,12 +229,12 @@ async function crewLogApi(request, url, env, access, userId) {
       const records = results.map(({ created_by, players_json, ...record }) => ({
         ...record,
         players: parsePlayersJson(players_json),
-        can_edit: access === 'gang' && Boolean(userId) && created_by === userId,
+        can_edit: Boolean(actorId) && created_by === actorId,
       }));
       return jsonResponse(records, 200, { 'X-Crew-Can-Delete': canDelete ? '1' : '0' });
     }
     if (path === '/api/records' && method === 'POST') {
-      if (!userId) return jsonResponse({ error: 'Forbidden' }, 403);
+      if (!actorId) return jsonResponse({ error: '編集キーを確認できません' }, 403);
       if (!sameOrigin) return jsonResponse({ error: 'Forbidden origin' }, 403);
       const contentLength = Number(request.headers.get('Content-Length') || 0);
       if (contentLength > 8192) return jsonResponse({ error: 'Request too large' }, 413);
@@ -255,8 +252,8 @@ async function crewLogApi(request, url, env, access, userId) {
       };
       await env.CREW_LOG_DB.prepare(
         'INSERT INTO crew_log (id, activity, result, cashed, occurred_at, created_by, players_json) VALUES (?, ?, ?, ?, ?, ?, ?)'
-      ).bind(record.id, record.activity, record.result, record.cashed, record.occurred_at, userId, JSON.stringify(players)).run();
-      return jsonResponse({ ...record, can_edit: access === 'gang' }, 201);
+      ).bind(record.id, record.activity, record.result, record.cashed, record.occurred_at, actorId, JSON.stringify(players)).run();
+      return jsonResponse({ ...record, can_edit: true }, 201);
     }
     if (path === '/api/records' && method === 'DELETE') {
       if (!canDelete) return jsonResponse({ error: 'Forbidden' }, 403);
@@ -266,9 +263,9 @@ async function crewLogApi(request, url, env, access, userId) {
     }
     const match = path.match(/^\/api\/records\/([^/]+)$/);
     if (match && method === 'PUT') {
-      if (access !== 'gang') return jsonResponse({ error: 'Forbidden' }, 403);
+      if (access !== 'gang' && access !== 'public') return jsonResponse({ error: 'Forbidden' }, 403);
       if (!sameOrigin) return jsonResponse({ error: 'Forbidden origin' }, 403);
-      if (!userId) return jsonResponse({ error: 'Forbidden' }, 403);
+      if (!actorId) return jsonResponse({ error: '編集キーを確認できません' }, 403);
       const contentLength = Number(request.headers.get('Content-Length') || 0);
       if (contentLength > 8192) return jsonResponse({ error: 'Request too large' }, 413);
       let id;
@@ -284,10 +281,10 @@ async function crewLogApi(request, url, env, access, userId) {
         'SELECT created_by FROM crew_log WHERE id = ?'
       ).bind(id).all();
       if (!existing.length) return jsonResponse({ error: 'Record not found' }, 404);
-      if (existing[0].created_by !== userId) return jsonResponse({ error: 'Forbidden' }, 403);
+      if (existing[0].created_by !== actorId) return jsonResponse({ error: 'Forbidden' }, 403);
       await env.CREW_LOG_DB.prepare(
         'UPDATE crew_log SET activity = ?, result = ?, cashed = ?, players_json = ? WHERE id = ? AND created_by = ?'
-      ).bind(activity, input.result, input.cashed, JSON.stringify(players), id, userId).run();
+      ).bind(activity, input.result, input.cashed, JSON.stringify(players), id, actorId).run();
       const { results: updated = [] } = await env.CREW_LOG_DB.prepare(
         'SELECT id, activity, result, cashed, occurred_at, players_json FROM crew_log WHERE id = ?'
       ).bind(id).all();
@@ -417,54 +414,35 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
-    if (path === '/auth/login') return startLogin(url, env);
-    if (path === LOGIN_ASSET) return loginPage(url, env);
-    if (path === '/auth/callback') return callback(request, url, env);
-    if (path === '/auth/logout') return redirect('/', [setCookie(SESSION, '', '/', 0)]);
+    if (path === '/auth/login' || path === '/auth/callback' || path === '/auth/logout') return redirect('/');
+    if (path === LOGIN_ASSET) return new Response('Not found', { status: 404 });
     if (PUBLIC_FILES.has(path)) return env.ASSETS.fetch(request);
 
-    const session = await verify(env, getCookie(request, SESSION));
-    // 旧形式のCookieには権限情報がないため再ログインを必須にする。
-    const allowedRoles = new Set(['gang', 'mercenary', 'boss', 'underboss']);
-    const access = session && session.v === 2 && allowedRoles.has(session.a) ? session.a : null;
     if (path === '/crew-log.html') {
-      if (!access || access === 'mercenary') return new Response('Not found', { status: 404 });
       return secure(await asset(env, url, '/crew-log.html'));
     }
     if (path === '/api/members' || path === '/api/records' || path.startsWith('/api/records/')) {
-      if (!access) return redirect('/');
-      if (access === 'mercenary') return new Response('Not found', { status: 404 });
-      return crewLogApi(request, url, env, access, session.u);
+      return crewLogApi(request, url, env, 'public', '');
     }
     if (path === '/vehicles.json') {
-      if (!access) return redirect('/');
       const response = secure(await env.ASSETS.fetch(request));
       response.headers.set('Cache-Control', 'private, max-age=300');
       return response;
     }
     if (path.startsWith('/vehicle-images/')) {
-      if (!access) return new Response('Not found', { status: 404 });
       const response = secure(await env.ASSETS.fetch(request));
       response.headers.set('Cache-Control', 'private, max-age=86400');
       return response;
     }
     if (path.startsWith('/assets/')) {
-      if (!access) return redirect('/');
-      if (access === 'mercenary' && !MERCENARY_ASSETS.has(path)) return new Response('Not found', { status: 404 });
       const response = secure(await env.ASSETS.fetch(request));
       response.headers.set('Cache-Control', 'private, max-age=86400');
       return response;
     }
     if (PAGE_ROUTES.has(path)) {
-      if (!access) return loginPage(url, env);
-      if (access === 'mercenary' && !MERCENARY_ROUTES.has(path)) return redirect('/crime');
-      if (access === 'gang' && !GANG_ROUTES.has(path)) return redirect('/');
       const page = await asset(env, url, '/_app/index.html');
-      if (access === 'gang') return gangPage(page);
-      if (access === 'mercenary') return mercenaryManual(page);
-      if (access === 'underboss') return underbossPage(page);
-      return secure(page);
+      return new HTMLRewriter().on('a[href="/auth/logout"]', removeElement).transform(secure(page));
     }
-    return access ? redirect(access === 'mercenary' ? '/crime' : '/') : redirect('/');
+    return new Response('Not found', { status: 404 });
   },
 };

@@ -569,7 +569,7 @@ body input, body textarea, body select, body table td, body table th, body .reco
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11h6M9 15h6"/><path d="M6 3h9l3 3v15H6z"/><path d="M15 3v3h3"/></svg>
       <p id="emptyText">記録はまだありません。左のフォームから追加できます。</p>
     </div>
-    <p class="footer">記録はギャング・BOSS・アンボスの共有データベースに保存されます。ギャング／BOSS／アンボスは閲覧・追加ができ、削除・全削除はBOSS／アンボスのみ可能です。既存の記録は編集できます。</p>
+    <p class="footer">このログは公開され、誰でも閲覧・追加できます。Discordの登録メンバー一覧は使わず、参加者は「登録外の参加者」から名前を入力してください。新しく追加した記録は作成したブラウザで編集できます。ブラウザの保存データを消すと編集権限も失われます。既存記録の削除と全削除は停止中です。</p>
   </section>
 </main>
 <script>
@@ -578,6 +578,18 @@ body input, body textarea, body select, body table td, body table th, body .reco
   const $ = id => document.getElementById(id);
   const form = $('form'), activityInput = $('activity'), rows = $('rows'), empty = $('empty'), emptyText = $('emptyText'), status = $('status');
   const CHOICE_KEY = 'dassai_crew_last_choice';
+  const EDITOR_KEY = 'dassai_crew_public_editor_v1';
+  function getEditorToken() {
+    try {
+      const saved = localStorage.getItem(EDITOR_KEY) || '';
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved)) return saved;
+      const token = crypto.randomUUID();
+      localStorage.setItem(EDITOR_KEY, token);
+      return token;
+    } catch (error) { return ''; }
+  }
+  const editorToken = getEditorToken();
+  const editorHeaders = extra => ({ 'X-Log-Editor': editorToken, ...(extra || {}) });
   const TRASH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
   const EDIT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>';
   let records = [], canDelete = false, loading = false, membersLoading = false, flashId = null, statusTimer = 0, editingId = null;
@@ -632,7 +644,7 @@ body input, body textarea, body select, body table td, body table th, body .reco
     container.hidden=departed.length===0;
     if (!departed.length) return;
     const heading=document.createElement('span'); heading.className='player-departed-label';
-    heading.textContent=memberError?'在籍状態を確認できない選択中プレイヤー':'Discordサーバー退会済み（記録から引き継ぎ）';
+    heading.textContent=memberError?'選択中の参加者':'参加者一覧にない登録済みメンバー';
     container.append(heading);
     departed.forEach(player=>{
       const chip=document.createElement('span'); chip.className='player-departed-chip';
@@ -654,7 +666,7 @@ body input, body textarea, body select, body table td, body table th, body .reco
   function renderMemberChoices() {
     const list=$('playerList'), query=$('playerSearch').value.trim().toLocaleLowerCase('ja'), state=$('membersState');
     const categories=['BOSS','アンボス','ギャングメンバー','傭兵メンバー'];
-    state.textContent=membersLoading&&!members.length?'Discordメンバーを読み込み中…':memberError||`Discordメンバー ${members.length} 人（ロール別表示）`;
+    state.textContent=membersLoading&&!members.length?'参加者一覧を読み込み中…':memberError||`登録済みメンバー ${members.length} 人`;
     state.dataset.tone=memberError?'error':'ok';
     const shown=members.filter(member=>!query||member.name.toLocaleLowerCase('ja').includes(query));
     list.replaceChildren();
@@ -681,7 +693,7 @@ body input, body textarea, body select, body table td, body table th, body .reco
     });
     if(!visibleCount&&!membersLoading&&!memberError){
       const emptyMessage=document.createElement('div'); emptyMessage.className='player-empty';
-      emptyMessage.textContent=query?'検索に一致するメンバーはいません。':'Discordメンバーがいません。'; frag.append(emptyMessage);
+      emptyMessage.textContent=query?'検索に一致するメンバーはいません。':'参加者は「登録外の参加者」から入力できます。'; frag.append(emptyMessage);
     }
     const otherSection=document.createElement('section'); otherSection.className='player-category';
     const otherHeading=document.createElement('h3'); otherHeading.className='player-category-title'; otherHeading.textContent='その他'; otherSection.append(otherHeading);
@@ -711,7 +723,7 @@ body input, body textarea, body select, body table td, body table th, body .reco
       if(!editingId)for(const id of selectedPlayers.keys())if(id!=='other'&&!memberById.has(id))selectedPlayers.delete(id);
     }catch(error){
       members=[]; memberById=new Map();
-      memberError=error.message==='discord_bot_not_configured'?'Bot未設定です。管理者がBotを招待し、必要な設定を確認してください。':'Discordメンバー一覧を取得できません。Botの参加状態・Intent・設定を確認してください。';
+      memberError='参加者一覧を読み込めません。名前を直接入力してください。';
     }finally{membersLoading=false;button.disabled=false;renderMemberChoices();}
   }
   function render() {
@@ -756,7 +768,7 @@ body input, body textarea, body select, body table td, body table th, body .reco
     loading=true; const sync=$('syncState');
     if(!silent){sync.textContent='共有記録を更新中…';sync.dataset.state='';$('refresh').disabled=true;$('refresh').classList.add('is-busy');}
     try{
-      const response=await fetch('/api/records',{cache:'no-store'}); if(!response.ok)throw new Error('load failed');
+      const response=await fetch('/api/records',{cache:'no-store',headers:editorHeaders()}); if(!response.ok)throw new Error('load failed');
       canDelete=response.headers.get('X-Crew-Can-Delete')==='1'; $('clear').hidden=!canDelete;
       records=await response.json(); if(!Array.isArray(records))records=[];
       if(!editingId)render(); sync.textContent=`最終同期 ${clockNow()} JST`; sync.dataset.state='ok';
@@ -808,7 +820,7 @@ body input, body textarea, body select, body table td, body table th, body .reco
     const targetId=editingId,submitButton=$('submitButton');submitButton.disabled=true;setStatus(targetId?'記録を更新しています…':'共有データに記録しています…','info');
     let succeeded=false;
     try{
-      const response=await fetch(targetId?`/api/records/${encodeURIComponent(targetId)}`:'/api/records',{method:targetId?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const response=await fetch(targetId?`/api/records/${encodeURIComponent(targetId)}`:'/api/records',{method:targetId?'PUT':'POST',headers:editorHeaders({'Content-Type':'application/json'}),body:JSON.stringify(payload)});
       const saved=await response.json();if(!response.ok)throw new Error('save failed');
       records=targetId?records.map(item=>item.id===targetId?saved:item):[saved,...records.filter(item=>item.id!==saved.id)];flashId=saved.id;saveChoice(payload.activity,payload.result,payload.cashed);
       if(targetId)resetEditor();render();updateClock();setStatus(targetId?`「${payload.activity}」の記録を更新しました。`:`「${payload.activity}」を記録しました。このまま同じ犯罪を続けて登録できます。`,'ok');
