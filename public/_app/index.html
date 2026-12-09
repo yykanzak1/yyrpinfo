@@ -3886,45 +3886,6 @@ html[data-theme="light"] .dashboard-panel,html[data-theme="light"] .dashboard-ca
   #crewlog .crew-log-frame { display:block; width:100%; min-width:0; height:1000px; min-height:900px; border:0; background:#080e16; }
 </style>
 
-    <style id="redzone-theme">
-      :root {
-        --bg-color: #080e16;
-        --card-bg: #11151c;
-        --accent-blue: #ef3349;
-        --accent-cyan: #ff6676;
-        --border-color: #48232c;
-        --text-color: #f5edf0;
-        --text-dim: #b99da4;
-        --highlight-bg: rgba(239, 51, 73, .17);
-        --bluegang-panel: #160e14;
-        --bluegang-panel-raised: #211218;
-      }
-      html[data-theme="light"] {
-        --bg-color: #f8f1f2;
-        --card-bg: #fffafb;
-        --accent-blue: #c8203a;
-        --accent-cyan: #e64b60;
-        --border-color: #e5cbd0;
-        --text-color: #2c171c;
-        --text-dim: #76545c;
-        --highlight-bg: rgba(200, 32, 58, .10);
-        --bluegang-panel: #fffafb;
-        --bluegang-panel-raised: #fbedef;
-      }
-      header { border-bottom-color: var(--accent-blue) !important; }
-      .logo-container img { border-color: var(--accent-cyan) !important; box-shadow: 0 0 0 3px rgba(239,51,73,.10), 0 0 22px rgba(239,51,73,.24) !important; }
-      .logo-container h1, .brand-latin { color: #fff !important; }
-      .tab-btn:hover, .tab-btn.active { border-left-color: var(--accent-cyan) !important; background: var(--highlight-bg) !important; }
-      .tab-icon, .vehicles-title-icon, #vehicles .vehicle-category-icon { color: var(--accent-cyan) !important; }
-      .crime-category-title { border-bottom-color: var(--accent-blue) !important; }
-      .search-bar input:focus, .vehicles-control:focus { border-color: var(--accent-blue) !important; box-shadow: 0 0 0 3px var(--highlight-bg) !important; }
-      .category-badge, .exchange-kpi, .vehicle-compare-panel { border-color: var(--border-color) !important; }
-      .updates-btn, .mobile-search-btn, .nav-toggle { border-color: rgba(239,51,73,.45) !important; }
-      .splash-screen { background: radial-gradient(ellipse at 50% 40%, rgba(239,51,73,.2), transparent 38%), radial-gradient(ellipse at 50% 100%, rgba(255,102,118,.09), transparent 42%), #080e16 !important; }
-      .splash-text { text-shadow: 0 0 10px rgba(255,102,118,.72), 0 0 34px rgba(239,51,73,.46) !important; }
-      html[data-theme="light"] .logo-container h1, html[data-theme="light"] .brand-latin { color: #c8203a !important; }
-    </style>
-
 </head>
 <body>
 <!--
@@ -5780,145 +5741,27 @@ SOFTWARE.
 })();
 </script>
 
-<style id="redzone-total-theme">
-  :root {
-    --bg-color:#15070b; --card-bg:#211017; --accent-blue:#ff304c; --accent-cyan:#ff7787;
-    --border-color:#55212e; --text-color:#fff1f3; --text-dim:#d0a7ae;
-    --highlight-bg:rgba(255,48,76,.18); --bluegang-panel:#210b12; --bluegang-panel-raised:#301019;
-    --surface:#200b12; --surface-raised:#301019; --line:#56212f; --text:#fff1f3; --muted:#d0a7ae;
-  }
-  html[data-theme="light"] {
-    --bg-color:#fbf0f2; --card-bg:#fffafb; --accent-blue:#c91f3b; --accent-cyan:#e0445c;
-    --border-color:#e8c2c9; --text-color:#35141b; --text-dim:#80515b;
-    --highlight-bg:rgba(201,31,59,.10); --bluegang-panel:#fff8f9; --bluegang-panel-raised:#f8e8eb;
-    --surface:#fff8f9; --surface-raised:#f8e8eb; --line:#e4bbc3; --text:#35141b; --muted:#80515b;
-  }
-  html, body { min-height:100%; background-color:var(--bg-color)!important; }
-  body {
-    color:var(--text-color)!important;
-    background-image:radial-gradient(ellipse at 14% 0%,rgba(153,15,39,.36),transparent 39%),
-      radial-gradient(ellipse at 92% 35%,rgba(104,10,28,.24),transparent 42%),
-      linear-gradient(135deg,#110609 0%,#1a080e 53%,#100609 100%)!important;
-    background-attachment:fixed!important;
-  }
-  html[data-theme="light"] body {
-    background-image:radial-gradient(ellipse at 10% 0%,rgba(207,35,65,.12),transparent 40%),
-      radial-gradient(ellipse at 94% 30%,rgba(241,83,103,.08),transparent 42%),
-      linear-gradient(135deg,#fbf0f2,#fffafb 58%,#f8e9ec)!important;
-  }
-  header {
-    background:linear-gradient(105deg,#100509 0%,#260c14 48%,#16070c 100%)!important;
-    border-bottom:2px solid rgba(255,48,76,.8)!important;
-    box-shadow:0 12px 34px rgba(0,0,0,.24),0 1px 20px rgba(180,20,48,.12);
-  }
-  .logo-container {
-    gap:0!important; padding:4px 8px; border:1px solid rgba(255,72,94,.35); border-radius:10px;
-    background:#020202; box-shadow:0 8px 22px rgba(0,0,0,.25),0 0 18px rgba(255,48,76,.12);
-  }
+
+
+
+<style id="redzone-brand-layout">
+  /* Keep the supplied wordmark intact; this block changes layout only, not the original site colors. */
+  .logo-container { gap:0!important; }
   .logo-container img {
-    display:block!important; width:clamp(160px,20vw,220px)!important; max-width:42vw!important;
+    display:block!important; width:clamp(170px,20vw,220px)!important; max-width:42vw!important;
     height:auto!important; aspect-ratio:3/1; object-fit:contain!important;
-    border:0!important; border-radius:3px!important; background:#000; box-shadow:none!important;
+    border:0!important; border-radius:0!important; box-shadow:none!important;
   }
   .logo-container h1 {
     position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important;
     overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important;
   }
-  .app-body > nav {
-    background:linear-gradient(180deg,#1b080e,#12070b 70%,#100609)!important;
-    border-right:1px solid rgba(255,55,80,.28)!important;
-    box-shadow:8px 0 24px rgba(0,0,0,.12);
+  .splash-mark img.splash-logo {
+    width:84px!important; height:84px!important; object-fit:contain!important;
+    border:0!important; border-radius:12px!important; box-shadow:none!important;
   }
-  .tab-btn { color:var(--text-dim)!important; }
-  .tab-btn:hover, .tab-btn.active {
-    color:#fff!important; background:linear-gradient(90deg,rgba(255,48,76,.22),rgba(255,48,76,.045))!important;
-    border-left-color:#ff304c!important;
-  }
-  .tab-icon, .vehicles-title-icon, #vehicles .vehicle-category-icon { color:#ff7888!important; }
-  .updates-btn, .theme-btn, .mobile-search-btn, .nav-toggle {
-    color:var(--text-color)!important; border-color:rgba(255,65,88,.5)!important;
-    background:linear-gradient(145deg,rgba(133,17,39,.28),rgba(36,10,17,.88))!important;
-  }
-  .search-bar input, #searchInput, input[type="search"], select, textarea {
-    color:var(--text-color)!important; background:#1d0d13!important; border-color:#54202c!important;
-  }
-  .search-bar input:focus, #searchInput:focus, input[type="search"]:focus, select:focus, textarea:focus {
-    border-color:#ff4059!important; box-shadow:0 0 0 3px rgba(255,48,76,.17)!important;
-  }
-  .crime-category-title { border-bottom-color:#ff304c!important; }
-  .crime-card {
-    background:linear-gradient(145deg,rgba(49,17,27,.98),rgba(28,10,16,.99))!important;
-    border-color:rgba(255,76,98,.38)!important; border-left-color:#ff304c!important;
-    box-shadow:0 10px 26px rgba(0,0,0,.23),inset 0 1px 0 rgba(255,141,153,.06)!important;
-  }
-  .crime-card:hover {
-    background:linear-gradient(145deg,#3a1420,#241018)!important;
-    border-color:rgba(255,85,105,.75)!important; box-shadow:0 14px 30px rgba(0,0,0,.3),0 0 22px rgba(255,48,76,.12)!important;
-  }
-  .crime-card-open, .crime-card-badge, .crime-accordion summary { color:#ff7787!important; }
-  .crime-accordion, .crime-modal, .crime-modal-body {
-    background:linear-gradient(145deg,#260e16,#1a0a10)!important; border-color:#57212f!important;
-  }
-  #craft .craft-table, #craft .craft-table th, #craft .craft-table td,
-  .craft-table, .craft-table th, .craft-table td {
-    color:var(--text-color)!important; border-color:#56212f!important;
-  }
-  .craft-table { background:#1d0c12!important; }
-  .craft-table thead, .craft-table th { background:#35121d!important; }
-  .craft-table tbody tr:nth-child(odd) { background:#251019!important; }
-  .craft-table tbody tr:nth-child(even) { background:#1b0b11!important; }
-  .craft-material-card, .craft-recipe-card, .craft-card {
-    color:var(--text-color)!important; background:linear-gradient(145deg,#2d111a,#1d0c12)!important;
-    border-color:#56212f!important;
-  }
-  #exchange { --surface:#200b12; --surface-raised:#301019; --line:#56212f; --text:#fff1f3; --muted:#d0a7ae; }
-  #exchange .exchange-card {
-    color:var(--text-color)!important; background:linear-gradient(145deg,#301019,#1d0b12)!important;
-    border-color:rgba(255,73,95,.4)!important;
-  }
-  #exchange .exchange-card:hover { border-color:#ff596e!important; box-shadow:0 14px 25px rgba(0,0,0,.22),0 0 18px rgba(255,48,76,.14)!important; }
-  #exchange .exchange-card-item, #exchange .exchange-card-price { color:var(--text-color)!important; }
-  #vehicles .vehicle-card {
-    background:linear-gradient(145deg,#2c1119,#1d0b12)!important; border-color:rgba(255,73,95,.4)!important;
-  }
-  #vehicles .vehicle-card:hover { border-color:#ff596e!important; box-shadow:0 12px 26px rgba(0,0,0,.24),0 0 20px rgba(255,48,76,.13)!important; }
-  #vehicles .vehicle-media { background:linear-gradient(145deg,rgba(153,15,39,.28),rgba(28,8,14,.45))!important; border-bottom-color:#56212f!important; }
-  #vehicles .vehicles-hero, #vehicles .vehicle-category-card, #vehicles .vehicle-compare-panel {
-    background:linear-gradient(145deg,#2a1018,#1b0a10)!important; border-color:#56212f!important;
-  }
-  .category-badge, .exchange-kpi, .vehicle-compare-panel { border-color:#56212f!important; }
-  a { color:#ff7888; }
-  a:hover { color:#ffabb5; }
-  .splash-screen {
-    background:radial-gradient(ellipse at 50% 38%,rgba(180,19,45,.34),transparent 42%),
-      radial-gradient(ellipse at 50% 100%,rgba(255,75,98,.12),transparent 42%),#12070b!important;
-  }
-  .splash-mark img { width:84px!important; height:84px!important; object-fit:cover!important; border-radius:18px!important; border:1px solid rgba(255,65,88,.45); box-shadow:0 0 32px rgba(255,48,76,.26)!important; }
-  .splash-text { text-shadow:0 0 12px rgba(255,102,118,.76),0 0 34px rgba(239,51,73,.48)!important; }
-  .splash-brand { color:#fff!important; }
-  .splash-subtitle { color:#d0a7ae!important; }
-  .splash-subtitle i, .splash-kicker-divider { color:#ff7787!important; }
-  ::selection { color:#fff; background:rgba(255,48,76,.45); }
-  html[data-theme="light"] header { background:linear-gradient(105deg,#fff8f9,#fae8eb 55%,#fff8f9)!important; }
-  html[data-theme="light"] .app-body > nav { background:linear-gradient(180deg,#fff7f8,#f9e8eb)!important; }
-  html[data-theme="light"] .logo-container { background:#090304; }
-  html[data-theme="light"] .tab-btn:hover, html[data-theme="light"] .tab-btn.active { color:#8b1229!important; }
-  html[data-theme="light"] .crime-card, html[data-theme="light"] .crime-accordion,
-  html[data-theme="light"] .crime-modal, html[data-theme="light"] .crime-modal-body,
-  html[data-theme="light"] .craft-material-card, html[data-theme="light"] .craft-recipe-card,
-  html[data-theme="light"] .craft-card, html[data-theme="light"] #exchange .exchange-card,
-  html[data-theme="light"] #vehicles .vehicle-card, html[data-theme="light"] #vehicles .vehicles-hero,
-  html[data-theme="light"] #vehicles .vehicle-category-card, html[data-theme="light"] #vehicles .vehicle-compare-panel {
-    color:var(--text-color)!important; background:linear-gradient(145deg,#fffafb,#fbedef)!important;
-  }
-  html[data-theme="light"] .craft-table, html[data-theme="light"] .craft-table tbody tr:nth-child(odd),
-  html[data-theme="light"] .craft-table tbody tr:nth-child(even) { background:#fff8f9!important; color:var(--text-color)!important; }
-  html[data-theme="light"] .craft-table th { background:#f5dfe4!important; }
   @media (max-width:800px) {
-    header { padding:10px 12px!important; }
-    .logo-container { padding:3px 5px; }
     .logo-container img { width:min(168px,44vw)!important; max-width:44vw!important; }
-    .app-body > nav { background:linear-gradient(180deg,#210b12,#15070b)!important; }
   }
 </style>
 
