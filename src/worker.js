@@ -307,12 +307,12 @@ async function crewLogApi(request, url, env, access, userId) {
   }
 }
 const SHARE_META = {
-  '/': { key: 'info', title: 'ギャングINFO | 獺祭 DASSAI', description: 'ギャングの基本情報・衣装・車両・無線・主要スポットを確認できます。' },
+  '/': { key: 'crime', title: 'REDZONE', description: 'REDZONEの犯罪マニュアル、クラフトレシピ、換金所、車両一覧を確認できます。' },
   '/fines': { key: 'fines', title: '罪状一覧 | 獺祭 DASSAI', description: '罰金・プリズン・押収物の一覧を確認できます。' },
-  '/crime': { key: 'crime', title: '犯罪マニュアル | 獺祭 DASSAI', description: '犯罪の手順・必要素材・攻略情報を確認できます。' },
-  '/craft': { key: 'craft', title: 'クラフトレシピ | 獺祭 DASSAI', description: 'クラフトレシピと必要素材を確認できます。' },
-  '/exchange': { key: 'exchange', title: '換金場 | 獺祭 DASSAI', description: '素材・戦利品の換金価格を確認できます。' },
-  '/vehicles': { key: 'vehicles', title: '車両一覧 | 獺祭 DASSAI', description: 'カテゴリー別の車両・価格・おすすめ車両を確認できます。' },
+  '/crime': { key: 'crime', title: '犯罪マニュアル | REDZONE', description: '犯罪の手順・必要素材・攻略情報を確認できます。' },
+  '/craft': { key: 'craft', title: 'クラフトレシピ | REDZONE', description: 'クラフトレシピと必要素材を確認できます。' },
+  '/exchange': { key: 'exchange', title: '換金所 | REDZONE', description: '素材・戦利品の換金価格を確認できます。' },
+  '/vehicles': { key: 'vehicles', title: '車両一覧 | REDZONE', description: 'カテゴリー別の車両・価格・おすすめ車両を確認できます。' },
   '/crewlog': { key: 'crewlog', title: 'ギャング活動ログ | 獺祭 DASSAI', description: 'ギャング活動の記録と参加メンバーを確認できます。' },
   '/joining': { key: 'joining', title: '加入条件 | 獺祭 DASSAI', description: 'ギャング加入に必要な条件を確認できます。' },
 };
