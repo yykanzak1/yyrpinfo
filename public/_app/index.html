@@ -3974,21 +3974,11 @@ SOFTWARE.
                 <button class="theme-btn" id="mobileThemeBtn" onclick="toggleTheme()" aria-label="ライト/ダーク切り替え"><svg class="lucide-icon theme-symbol" aria-hidden="true" focusable="false"><use href="#lucide-sun"></use></svg><span class="theme-label">ライト</span></button>
             </div>
             <div class="nav-group">
-              <div class="nav-group-label">基本情報</div>
-            <button class="tab-btn active" onclick="switchTab('info')"><svg class="lucide-icon tab-icon" aria-hidden="true" focusable="false"><use href="#lucide-map-pin"></use></svg><span>ギャングINFO</span></button>
-            <button class="tab-btn" onclick="switchTab('fines')"><svg class="lucide-icon tab-icon" aria-hidden="true" focusable="false"><use href="#lucide-landmark"></use></svg><span>罪状一覧</span></button>
-            </div>
-            <div class="nav-group">
-              <div class="nav-group-label">犯罪・車両</div>            <button class="tab-btn" onclick="switchTab('crime')"><svg class="lucide-icon tab-icon" aria-hidden="true" focusable="false"><use href="#lucide-clapperboard"></use></svg><span>犯罪マニュアル</span></button>
-            <button class="tab-btn" onclick="switchTab('craft')"><svg class="lucide-icon tab-icon" aria-hidden="true" focusable="false"><use href="#lucide-hammer"></use></svg><span>クラフトレシピ</span></button>
-            <button class="tab-btn" onclick="switchTab('exchange')"><svg class="lucide-icon tab-icon" aria-hidden="true" focusable="false"><use href="#lucide-banknote"></use></svg><span>換金場</span></button>
-
-            <button class="tab-btn" onclick="switchTab('vehicles')"><svg class="lucide-icon tab-icon" aria-hidden="true" focusable="false"><use href="#lucide-car-front"></use></svg><span>車両一覧</span></button>
-            </div>
-            <div class="nav-group">
-              <div class="nav-group-label">ギャング管理</div>
-            <button class="tab-btn" onclick="switchTab('crewlog')"><svg class="lucide-icon tab-icon" aria-hidden="true" focusable="false"><use href="#lucide-list-ordered"></use></svg><span>ギャング活動ログ</span></button>
-            <button class="tab-btn" onclick="switchTab('joining')"><svg class="lucide-icon tab-icon" aria-hidden="true" focusable="false"><use href="#lucide-user-round"></use></svg><span>加入条件</span></button>
+              <div class="nav-group-label">メニュー</div>
+              <button class="tab-btn active" onclick="switchTab('crime')"><svg class="lucide-icon tab-icon" aria-hidden="true" focusable="false"><use href="#lucide-clapperboard"></use></svg><span>犯罪マニュアル</span></button>
+              <button class="tab-btn" onclick="switchTab('craft')"><svg class="lucide-icon tab-icon" aria-hidden="true" focusable="false"><use href="#lucide-hammer"></use></svg><span>クラフトレシピ</span></button>
+              <button class="tab-btn" onclick="switchTab('exchange')"><svg class="lucide-icon tab-icon" aria-hidden="true" focusable="false"><use href="#lucide-banknote"></use></svg><span>換金所</span></button>
+              <button class="tab-btn" onclick="switchTab('vehicles')"><svg class="lucide-icon tab-icon" aria-hidden="true" focusable="false"><use href="#lucide-car-front"></use></svg><span>車両一覧</span></button>
             </div>
         </nav>
 
@@ -4149,7 +4139,7 @@ SOFTWARE.
         </div>
 
         <!-- ② 犯罪マニュアル -->
-        <div id="crime" class="tab-content">
+        <div id="crime" class="tab-content active">
             <div class="crime-category-title"><svg class="lucide-icon tier-small" aria-hidden="true" focusable="false"><use href="#lucide-circle"></use></svg> 小型犯罪</div>
             <div class="crime-grid">
             <div class="crime-card" onclick="openCrime('atm')">
@@ -4622,7 +4612,7 @@ SOFTWARE.
                 <iframe id="crewLogFrame" class="crew-log-frame" src="/crew-log.html" title="ギャング活動ログ" loading="lazy" referrerpolicy="same-origin"></iframe>
             </div>
 
-            <div id="info" class="tab-content active">
+            <div id="info" class="tab-content">
 
 <section class="info-overview" aria-label="ギャング情報の案内">
                 <div class="info-overview-main">
@@ -4800,11 +4790,13 @@ SOFTWARE.
 <script>
 
         const pageRoutes = {
-            info: '/', fines: '/fines', crime: '/crime', craft: '/craft', exchange: '/exchange',
-            vehicles: '/vehicles', crewlog: '/crewlog', joining: '/joining'
+            crime: '/', craft: '/craft', exchange: '/exchange', vehicles: '/vehicles'
         };
         const routeTabs = Object.fromEntries(Object.entries(pageRoutes).map(([tab, path]) => [path, tab]));
+        routeTabs['/crime'] = 'crime';
+        const visibleTabs = new Set(['crime', 'craft', 'exchange', 'vehicles']);
         function switchTab(tabId, options = {}) {
+            if (!visibleTabs.has(tabId)) return;
             const target = document.getElementById(tabId);
             if (!target) return;
             document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
@@ -4820,7 +4812,7 @@ SOFTWARE.
             document.title = `${target.querySelector('h2,h1')?.textContent?.trim() || '獺祭 DASSAI'} | 獺祭 DASSAI`;
         }
         function activateRoute(path = window.location.pathname, replace = true) {
-            const tabId = routeTabs[path] || 'info';
+            const tabId = routeTabs[path] || 'crime';
             switchTab(tabId, { replace });
         }
         window.addEventListener('popstate', () => activateRoute(window.location.pathname, true));
@@ -5217,7 +5209,7 @@ SOFTWARE.
                 const activeTab = document.querySelector('.tab-content.active');
                 const activeId = activeTab ? activeTab.id : 'craft';
                 if (counts[activeId] === 0) {
-                    const target = ['info', 'crime', 'craft', 'exchange'].find(function (id) { return counts[id] > 0; });
+                    const target = ['crime', 'craft', 'exchange', 'vehicles'].find(function (id) { return counts[id] > 0; });
                     if (target) switchTab(target);
                 }
             }
@@ -5481,6 +5473,7 @@ SOFTWARE.
     <script>
         // 今後サイトを更新する際は、新しい履歴をこの配列の先頭へ追加してください。
         const SITE_UPDATE_HISTORY = [
+            { date: '2026-12-09', title: 'メニューを4項目に整理', summary: 'ギャングINFO、罪状一覧、ギャング活動ログ、加入条件をメニューと公開ページから外し、犯罪マニュアル・クラフトレシピ・換金所・車両一覧だけを表示するよう変更しました。', },
             { date: '2026-12-08', title: 'サイトを復旧し、Discord認証を一時解除', summary: 'yydassai.f5.siのCloudflare DNSとWorker接続を復旧。全ページをDiscordサーバー参加・ロール不要で公開し、活動ログの閲覧と追加にもDiscordを不要にしました。新規記録は作成したブラウザで編集でき、既存記録の削除は停止しています。' },
             { date: '2026-11-10', title: 'ボブキャットの報酬を更新', summary: '犯罪マニュアルの報酬を弾薬（5.56×1000）から、グレネード×5へ変更しました。グレネードのアイテム画像を追加しています。' },
             { date: '2026-11-09', title: '加入条件の画面幅とギャング活動ログを改善', summary: '加入条件ページの余白込みの幅を本文内に収め、スマートフォンからPCまで横にはみ出さないよう調整しました。活動ログは参加プレイヤー選択・共有記録・5秒同期に対応した新しいカード画面へ切り替え、警察結果の選択順を「逃げ切った」「捕まった」に変更しました。' },

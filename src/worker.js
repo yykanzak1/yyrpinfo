@@ -4,8 +4,8 @@ const enc = new TextEncoder();
 const SESSION = 'dassai_session';
 const STATE = 'dassai_oauth_state';
 const LOGIN_ASSET = '/x9Qm4Lz7Vp2N8kR';
-const PUBLIC_FILES = new Set(['/og-image-bluegang-20261002.png', ...['info','fines','crime','craft','exchange','vehicles','crewlog','joining'].map((name) => `/ogp/${name}.png`)]);
-const PAGE_ROUTES = new Set(['/','/index.html','/info','/fines','/crime','/craft','/exchange','/vehicles','/crewlog','/joining']);
+const PUBLIC_FILES = new Set(['/og-image-bluegang-20261002.png', ...['crime','craft','exchange','vehicles'].map((name) => `/ogp/${name}.png`)]);
+const PAGE_ROUTES = new Set(['/','/index.html','/crime','/craft','/exchange','/vehicles']);
 const MERCENARY_ROUTES = new Set(['/crime','/fines','/craft','/vehicles','/joining']);
 const GANG_ROUTES = new Set(['/','/index.html','/info','/fines','/crime','/craft','/exchange','/vehicles','/crewlog']);
 const API = 'https://discord.com/api';
@@ -418,11 +418,8 @@ export default {
     if (path === LOGIN_ASSET) return new Response('Not found', { status: 404 });
     if (PUBLIC_FILES.has(path)) return env.ASSETS.fetch(request);
 
-    if (path === '/crew-log.html') {
-      return secure(await asset(env, url, '/crew-log.html'));
-    }
-    if (path === '/api/members' || path === '/api/records' || path.startsWith('/api/records/')) {
-      return crewLogApi(request, url, env, 'public', '');
+    if (path === '/crew-log.html' || path === '/api/members' || path === '/api/records' || path.startsWith('/api/records/')) {
+      return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
     }
     if (path === '/vehicles.json') {
       const response = secure(await env.ASSETS.fetch(request));
